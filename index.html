@@ -19,22 +19,48 @@ li{margin:.75rem 0} label{cursor:pointer} input:checked + span{text-decoration:l
 const form = document.querySelector('form');
 const input = form.querySelector('input');
 const list = document.querySelector('ul');
+const storageKey = 'task-planner-v1';
+let tasks = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  if (Array.isArray(saved)) {
+    tasks = saved.filter(task => typeof task?.title === 'string' && typeof task.done === 'boolean');
+  }
+} catch {
+  // Start with an empty list if storage is unavailable or invalid.
+}
+function saveTasks() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(tasks));
+  } catch {
+    // Keep the current list usable when browser storage is unavailable.
+  }
+}
 function addTask(task) {
   const row = document.createElement('li');
   const label = document.createElement('label');
   const check = document.createElement('input');
   check.type = 'checkbox';
   const title = document.createElement('span');
-  title.textContent = task;
+  title.textContent = task.title;
+  check.checked = task.done;
+  check.addEventListener('change', () => {
+    task.done = check.checked;
+    saveTasks();
+  });
   label.append(check, title);
   row.append(label);
   list.append(row);
 }
+tasks.forEach(addTask);
 form.addEventListener('submit', event => {
   event.preventDefault();
   const task = input.value.trim();
   if (!task) return;
-  addTask(task);
+  const item = { title: task, done: false };
+  tasks.push(item);
+  addTask(item);
+  saveTasks();
   form.reset();
   input.focus();
 });
