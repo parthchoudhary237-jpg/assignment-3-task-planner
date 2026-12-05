@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Planner</title>
+<style>
+body{margin:0;background:#edf3ff;color:#1f2d49;font:1rem system-ui}
+main{max-width:32rem;margin:10vh auto;padding:2rem;background:white;border-radius:1rem}
+form{display:flex;gap:.5rem} input{flex:1;min-width:0;padding:.6rem;font:inherit}
+button{padding:.6rem 1rem;background:#234fa4;color:white;border:0;border-radius:.4rem;font:inherit}
+li{margin:.75rem 0} label{cursor:pointer} input:checked + span{text-decoration:line-through}
+</style>
+<main>
+<h1>Task Planner</h1>
+<form><input aria-label="New task" placeholder="Add a task" required maxlength="100"><button>Add</button></form>
+<ul aria-label="Tasks"></ul>
+</main>
+<script>
+const form = document.querySelector('form');
+const input = form.querySelector('input');
+const list = document.querySelector('ul');
+function addTask(task) {
+  const row = document.createElement('li');
+  const label = document.createElement('label');
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  const title = document.createElement('span');
+  title.textContent = task;
+  label.append(check, title);
+  row.append(label);
+  list.append(row);
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const task = input.value.trim();
+  if (!task) return;
+  addTask(task);
+  form.reset();
+  input.focus();
+});
+</script>
+</html>
